@@ -1,5 +1,5 @@
 import React from 'react'
-import cardImg from '../assets/card.jpg'
+
 import { Link } from 'react-router'
 import { products } from '../data';
 import {CartContext}from '../App'

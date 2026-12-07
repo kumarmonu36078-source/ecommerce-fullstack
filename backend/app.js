@@ -1,25 +1,59 @@
-import 'dotenv/config'; // Ye line sabse pehli honi chahiye
-// ... baaki ka code
-import express from 'express';
-import cors from 'cors';
-import bodyParser from 'body-parser';
-import { connectDB } from './config/db.js';
-import productRoute from './routes/product.routes.js';
+
+import "dotenv/config";
+
+import express from "express";
+import cors from "cors";
+import cookieParser from "cookie-parser";
+import path from "path";
+
+import { connectDB } from "./config/db.js";
+
+import productRoute from "./routes/product.routes.js";
+import categoryRoute from "./routes/category.routes.js";
+import userRoute from "./routes/user.routes.js";
+import offerCardRoute from "./routes/offer.route.js";
+import paymentRoute from "./routes/payment.routes.js";
 
 const app = express();
 
-// Middleware
-app.use(cors());
-app.use(bodyParser.json());
+app.use(cookieParser());
 
-// Database Connection
-connectDB();
+// CORS configuration
+app.use(
+  cors({
+    origin: [
+      "http://localhost:5173", // Admin
+      "http://localhost:5174", // Frontend
+    ],
+    credentials: true,
+  })
+);
 
-// Routes
-app.use('/products', productRoute);
+app.use(express.json());
 
-// Server Listen
-const port = process.env.PORT || 7000;
-app.listen(port, () => {
-    console.log(`Server is running on port ${port}`);
-});
+app.use("/uploads", express.static(path.resolve("uploads")));
+
+// API Routes
+app.use("/products", productRoute);
+app.use("/categories", categoryRoute);
+app.use("/users", userRoute);
+app.use("/offerCards", offerCardRoute);
+app.use("/payments", paymentRoute);
+
+const PORT = process.env.PORT || 7000;
+
+const startServer = async () => {
+  try {
+    await connectDB();
+
+    app.listen(PORT, "0.0.0.0", () => {
+      console.log(`Server is running on port ${PORT}`);
+    });
+
+  } catch (error) {
+    console.error("Server startup failed:", error.message);
+    process.exit(1);
+  }
+};
+
+startServer();

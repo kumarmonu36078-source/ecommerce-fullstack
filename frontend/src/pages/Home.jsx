@@ -2,44 +2,55 @@ import React from 'react'
 //import Navbar from '../components/Navbar'
 import ProductCard from '../components/ProductCard'
 // import { products } from '../data'
-import HeroPage from '../components/HeroPage'
+// import HeroPage from '../components/HeroPage'
 import { useEffect, useState } from 'react'
+// import TopBar from '../components/topBar'
+// import Navbar from '../components/Navbar'
+import Carousel from '../components/Carousel'
+import Features from '../components/Features'
+import Categories from '../components/Categories'
+import IteamProduct from '../components/IteamProduct'
+import OfferCard from '../components/OfferCard'
+import RecentProduct from '../components/RecentProduct'
+import { useFatch } from '../hook/useFatch'
+// import Footer from '../components/Footer'
 
-function Home() {
-  const [product, setProduct] = useState([])
-  // 
-  const getProductFromApi = async () => {
-  try {
-    const res = await fetch('http://localhost:7000/products');
-    if (!res.ok) {
-        throw new Error(`HTTP error! status: ${res.status}`);
-    }
-    const data = await res.json();
-    setProduct(data);
-  } catch (error) {
-    console.error("Fetch error:", error);
-  }
-}
-   useEffect(()=>{
-    getProductFromApi();
-   }, [])
+
+function Home({categories}) {
+
+  const{data:products,error,loading}= useFatch("http://localhost:7000/products")
+//   const [product, setProduct] = useState([])
+//   // 
+//   const getProductFromApi = async () => {
+//   try {
+//     const res = await fetch('http://localhost:7000/products');
+//     if (!res.ok) {
+//         throw new Error(`HTTP error! status: ${res.status}`);
+//     }
+//     const data = await res.json();
+//     setProduct(data);
+//   } catch (error) {
+//     console.error("Fetch error:", error);
+//   }
+// }
+//    useEffect(()=>{
+//     getProductFromApi();
+//    }, [])
 
   return (
   <>
-    <HeroPage />
-    {/* Cards ka main wrapper container */}
-    <div style={{
-      display: 'grid',
-      gridTemplateColumns: 'repeat(auto-fit, minmax(250px, 1fr))', // Ek row me automatic cards adjust honge
-      gap: '25px',
-      padding: '30px',
-      maxWidth: '1200px',
-      margin: '0 auto' // Center me lane ke liye
-    }}>
-      {product.map((item) => (
-        <ProductCard key={item._id} product={item} />
-      ))}
-    </div>
+    
+    <Carousel/>
+    <Features/>
+    <Categories categories={categories}/>
+    {/* <IteamProduct/> */}
+    <OfferCard/>
+    <RecentProduct products={products}/>
+    
+   
+    
+
+    
   </>
 );
 }

@@ -1,20 +1,35 @@
-import express from 'express'
-import{getAllProduct,getProductById,updateProduct,deleteProduct, createNewProduct} from '../controller/product.controller.js'
+import express from "express";
+import {isAuthenticated ,isAuthorized} from "../middleware/auth.middleware.js";
+import {
+  getAllProduct,
+  getProductById,
+  updateProduct,
+  deleteProduct,
+  createNewProduct,
+  getProductBySlug,
+} from "../controller/product.controller.js";
 
-const app = express();
-const router = express.Router()
+import upload from "../utils/multer.js";
 
-router.route('/add').post(createNewProduct)
-router.route('/').get(getAllProduct)
-router.route('/:id').get(getProductById)
-router.route('/update').put(updateProduct)
-router.route('/delete').delete(deleteProduct)
+const router = express.Router();
 
+router.post( "/add",upload.fields([
+    { name: "mainImage", maxCount: 5 },
+    { name: "galleryImages", maxCount: 10 },
+  ]),
+  createNewProduct
+);
 
+router.get("/", isAuthenticated, getAllProduct);
 
+// Slug
+router.get("/slug/:slug", getProductBySlug);
 
+// ID
+router.get("/:id", getProductById);
 
+router.put("/update/:id",isAuthenticated,isAuthorized, updateProduct);
 
+router.delete("/delete/:id",isAuthenticated,isAuthorized, deleteProduct);
 
-
-export default router
+export default router;

@@ -1,56 +1,100 @@
-import { product } from '../model/product.schema.js';
+import { Product } from "../model/product.schema.js";
 
 // CREATE PRODUCT
 export const createNewProduct = async (req, res) => {
-    try {
-        const data = req.body;
-        const newProduct = await product.create(data);
-        res.status(201).json({
-            message: "Product created successfully",
-            data: newProduct
-        });
-    } catch (error) {
-        res.status(500).json({ message: "Error creating product", error });
+  try {
+    const data = { ...req.body };
+
+    if (req.files && req.files.mainImage) {
+      data.mainImage = req.files.mainImage.map((file) => file.path);
     }
+
+    if (req.files && req.files.galleryImages) {
+      data.galleryImages = req.files.galleryImages.map((file) => file.path);
+    }
+
+    console.log("Final Product Data to Save:", data);
+
+    const newProduct = await Product.create(data);
+
+    res.status(201).json({
+      message: "Product created successfully",
+      data: newProduct,
+    });
+  } catch (error) {
+    console.error("Create Product Error:", error);
+    res.status(500).json({ 
+      message: "Error creating product", 
+      error: error.message || error 
+    });
+  }
 };
 
-// GET ALL PRODUCTS (Ye wala update karein)
+// GET ALL PRODUCTS
 export const getAllProduct = async (req, res) => {
-    try {
-        // Database se saara data nikal rahe hain
-        const allProducts = await product.find(); 
-        res.status(200).json(allProducts);
-    } catch (error) {
-        res.status(500).json({ message: "Error fetching products", error });
-    }
+  try {
+    const allProducts = await Product.find();
+    res.status(200).json(allProducts);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching products", error });
+  }
 };
 
 // GET PRODUCT BY ID
 export const getProductById = async (req, res) => {
-    try {
-        const singleProduct = await product.findById(req.params.id);
-        res.status(200).json(singleProduct);
-    } catch (error) {
-        res.status(500).json({ message: "Error fetching product", error });
+  try {
+    const singleProduct = await Product.findById(req.params.id);
+    if (!singleProduct) {
+      return res.status(404).json({ message: "Product not found" });
     }
+    res.status(200).json(singleProduct);
+  } catch (error) {
+    res.status(500).json({ message: "Error fetching product", error });
+  }
 };
 
+// GET PRODUCT BY SLUG
+// GET PRODUCT BY SLUG
+export const getProductBySlug = async (req, res) => {
+  try {
+    const singleProduct = await Product.findOne({
+      slug: req.params.slug,
+    });
+
+    if (!singleProduct) {
+      return res.status(404).json({
+        message: "Product not found",
+      });
+    }
+
+    res.status(200).json(singleProduct);
+  } catch (error) {
+    res.status(500).json({
+      message: "Error fetching product",
+      error: error.message,
+    });
+  }
+};
 // UPDATE PRODUCT
 export const updateProduct = async (req, res) => {
-    try {
-        const updatedProduct = await product.findByIdAndUpdate(req.params.id, req.body, { new: true });
-        res.status(200).json(updatedProduct);
-    } catch (error) {
-        res.status(500).json({ message: "Error updating product", error });
-    }
+  try {
+    const updatedProduct = await Product.findByIdAndUpdate(
+      req.params.id,
+      req.body,
+      { new: true }
+    );
+    res.status(200).json(updatedProduct);
+  } catch (error) {
+    res.status(500).json({ message: "Error updating product", error });
+  }
 };
 
 // DELETE PRODUCT
 export const deleteProduct = async (req, res) => {
-    try {
-        await product.findByIdAndDelete(req.params.id);
-        res.status(200).json({ message: "Product deleted successfully" });
-    } catch (error) {
-        res.status(500).json({ message: "Error deleting product", error });
-    }
+  try {
+    await Product.findByIdAndDelete(req.params.id);
+    res.status(200).json({ message: "Product deleted successfully" });
+  } catch (error) {
+    res.status(500).json({ message: "Error deleting product", error });
+  }
 };

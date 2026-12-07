@@ -1,0 +1,36 @@
+
+services:
+  admin:
+    build:
+      context: ./admin
+      dockerfile: Dockerfile
+    container_name: mun-admin
+    ports:
+      - "5173:5173"
+    env_file:
+      - ./admin/.env
+    depends_on:
+      - backend
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    container_name: mun-frontend
+    ports:
+      - "5174:5173"
+    env_file:
+      - ./frontend/.env
+    depends_on:
+      - backend
+
+  backend:
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
+    container_name: mun-backend
+    ports:
+      - "7000:7000"
+    env_file:
+      - ./backend/.env
+    restart: unless-stopped

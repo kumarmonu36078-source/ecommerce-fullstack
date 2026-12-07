@@ -1,0 +1,25 @@
+.tiptap-editor {
+  min-height: 250px;
+  padding: 15px;
+  outline: none;
+}
+
+.tiptap-editor p {
+  margin-bottom: 10px;
+}
+
+.tiptap-editor h2 {
+  margin-top: 15px;
+  margin-bottom: 10px;
+}
+
+.tiptap-editor h3 {
+  margin-top: 12px;
+  margin-bottom: 8px;
+}
+
+.tiptap-editor ul,
+.tiptap-editor ol {
+  padding-left: 30px;
+}
+
