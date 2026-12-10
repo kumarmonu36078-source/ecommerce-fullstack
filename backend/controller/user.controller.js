@@ -24,29 +24,41 @@ export const signupUser = async (req, res) => {
   }
 };
 
+
 export const signinUser = async (req, res) => {
   try {
     const { email, password } = req.body;
 
-    const user = await User.findOne({ email: email });
-
-    if (!user) {
-      return res.status(404).json({
+    if (!email || !password) {
+      return res.status(400).json({
         success: false,
-        message: "User not found",
+        message: "Email and password are required",
       });
     }
 
-    const isPasswordValid = await bcrypt.compare(password, user.password);
+    const user = await User.findOne({
+      email: email.trim().toLowerCase(),
+    });
+
+    if (!user) {
+      return res.status(401).json({
+        success: false,
+        message: "Invalid email or password",
+      });
+    }
+
+    const isPasswordValid = await bcrypt.compare(
+      password,
+      user.password
+    );
 
     if (!isPasswordValid) {
       return res.status(401).json({
         success: false,
-        message: "Invalid password",
+        message: "Invalid email or password",
       });
     }
 
-    // Generate JWT
     const token = jwt.sign(
       {
         id: user._id,
@@ -55,20 +67,20 @@ export const signinUser = async (req, res) => {
         role: user.role,
       },
       process.env.JWT_SECRET,
-      {
-        expiresIn: "1h",
-      },
+      { expiresIn: "1h" }
     );
 
-    // Store token in cookie
+    const isProduction = process.env.NODE_ENV === "production";
+
     res.cookie("jwt-token", token, {
       httpOnly: true,
-      secure: false,
-      sameSite: "lax",
+      secure: isProduction,
+      sameSite: isProduction ? "none" : "lax",
+      path: "/",
       maxAge: 60 * 60 * 1000,
     });
 
-    res.status(200).json({
+    return res.status(200).json({
       success: true,
       message: "User signed in successfully",
       user: {
@@ -78,17 +90,17 @@ export const signinUser = async (req, res) => {
         role: user.role,
       },
     });
-    
-  } catch (error) {
-    console.log(error);
 
-    res.status(500).json({
+  } catch (error) {
+    console.error("Signin Error:", error);
+
+    return res.status(500).json({
       success: false,
       message: "Server error",
-      error: error.message,
     });
   }
 };
+
 
 
 export const getCurrentUser = async (req, res, next) => {
@@ -98,20 +110,23 @@ export const getCurrentUser = async (req, res, next) => {
 
     next();
 }
-export const logout = async (req, res, next) => {
-  res.cookie("jwt-token",null ,{
-      httpOnly: true,
-      secure: false,
-      sameSite: "lax",
-      maxAge:Date.now(),
-    });
 
-    res.json({
-      massage:"user has been logout"
-    })
+export const logout = async (req, res) => {
+  const isProduction = process.env.NODE_ENV === "production";
 
-    
-}
+  res.clearCookie("jwt-token", {
+    httpOnly: true,
+    secure: isProduction,
+    sameSite: isProduction ? "none" : "lax",
+    path: "/",
+  });
+
+  return res.status(200).json({
+    success: true,
+    message: "User has been logged out",
+  });
+};
+
 
 
 export const updateUserProfile = async (req, res) => {
