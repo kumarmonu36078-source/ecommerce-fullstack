@@ -7,6 +7,8 @@ import { useAuth } from "../context/AuthProvider";
 import usePost from "../hook/usePost.js";
 import { toast } from "react-toastify";
 
+const API_URL = import.meta.env.VITE_API_URL;
+
 const signupSchema = z
   .object({
     fullName: z.string().min(3, "Full name must be at least 3 characters"),
@@ -23,10 +25,9 @@ const signupSchema = z
 const Signup = () => {
   const { user, loading: userLoading } = useAuth();
 
-  const {
-    loading,
-    postData,
-  } = usePost("http://localhost:7000/users/signup");
+  const { loading, postData } = usePost(
+    `${API_URL}/users/signup`
+  );
 
   const {
     register,
