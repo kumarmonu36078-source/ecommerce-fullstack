@@ -5,6 +5,7 @@ on:
   push:
     branches:
       - main
+
   workflow_dispatch:
 
 jobs:
@@ -72,7 +73,7 @@ jobs:
   deploy-admin:
     name: Build & Deploy Admin
     needs: changes
-    if: needs.changes.outputs.admin == 'true'
+    if: needs.changes.outputs.admin == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
@@ -82,9 +83,15 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24
+          node-version: 24.13.0
           cache: npm
           cache-dependency-path: admin/package-lock.json
+
+      - name: Check Node and NPM Versions
+        run: |
+          node -v
+          npm -v
+          npm config get legacy-peer-deps
 
       - name: Install Dependencies
         working-directory: admin
