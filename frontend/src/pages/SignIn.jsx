@@ -25,9 +25,9 @@ const Signin = () => {
 
   const { user, loading: userLoading } = useAuth();
 
-  const { loading, postData } = usePost(
-    "http://localhost:7000/users/signin"
-  );
+ const { loading, postData } = usePost(
+  `${import.meta.env.VITE_API_URL}/users/signin`
+);
 
   const {
     register,
