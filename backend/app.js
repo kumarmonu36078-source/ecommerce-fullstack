@@ -18,13 +18,23 @@ const app = express();
 
 app.use(cookieParser());
 
-// CORS configuration
+// Allowed Frontend and Admin URLs
+const allowedOrigins = [
+  "http://localhost:5173",
+  "http://localhost:5174",
+  "https://ecommerce-frontend-monu.netlify.app",
+  "https://ecommerce-admin-monu.netlify.app",
+];
+
 app.use(
   cors({
-    origin: [
-      "http://localhost:5173", // Admin
-      "http://localhost:5174", // Frontend
-    ],
+    origin: (origin, callback) => {
+      if (!origin || allowedOrigins.includes(origin)) {
+        callback(null, true);
+      } else {
+        callback(new Error("Not allowed by CORS"));
+      }
+    },
     credentials: true,
   })
 );
@@ -49,7 +59,6 @@ const startServer = async () => {
     app.listen(PORT, "0.0.0.0", () => {
       console.log(`Server is running on port ${PORT}`);
     });
-
   } catch (error) {
     console.error("Server startup failed:", error.message);
     process.exit(1);
