@@ -1,4 +1,3 @@
-
 import React from "react";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
@@ -28,7 +27,7 @@ const Signin = () => {
 
   const { user, loading: userLoading } = useAuth();
 
- const { loading, postData } = usePost(SIGNIN_URL);
+  const { loading, postData } = usePost(SIGNIN_URL);
 
   const {
     register,
@@ -66,16 +65,11 @@ const Signin = () => {
     <div className="container py-5">
       <div className="row justify-content-center">
         <div className="col-md-6 col-lg-5">
-
           <div className="card shadow-sm border-0">
             <div className="card-body p-4">
-
-              <h2 className="text-center mb-4">
-                Sign In
-              </h2>
+              <h2 className="text-center mb-4">Sign In</h2>
 
               <form onSubmit={handleSubmit(onSubmit)}>
-
                 <div className="mb-3">
                   <label className="form-label">Email</label>
 
@@ -111,16 +105,11 @@ const Signin = () => {
                   className="btn btn-primary w-100"
                   disabled={isSubmitting || loading}
                 >
-                  {isSubmitting || loading
-                    ? "Signing In..."
-                    : "Sign In"}
+                  {isSubmitting || loading ? "Signing In..." : "Sign In"}
                 </button>
-
               </form>
-
             </div>
           </div>
-
         </div>
       </div>
     </div>

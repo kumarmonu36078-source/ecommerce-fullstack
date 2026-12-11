@@ -1,4 +1,3 @@
-
 import { useForm } from "react-hook-form";
 import { z } from "zod";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -9,7 +8,6 @@ import { toast } from "react-toastify";
 import { apiUrl } from "../api.js";
 
 const SIGNUP_URL = apiUrl("/users/signup");
-const SIGNIN_URL = apiUrl("/users/signin");
 
 const signupSchema = z
   .object({
@@ -27,9 +25,7 @@ const signupSchema = z
 const Signup = () => {
   const { user, loading: userLoading } = useAuth();
 
-  const { loading, postData } = usePost(
-    `${SIGNUP_URL}`
-  );
+  const { loading, postData } = usePost(SIGNUP_URL);
 
   const {
     register,
@@ -75,13 +71,9 @@ const Signup = () => {
         <div className="col-lg-6 col-md-8">
           <div className="card shadow border-0">
             <div className="card-body p-4 p-md-5">
-
-              <h2 className="text-center mb-4">
-                Create Account
-              </h2>
+              <h2 className="text-center mb-4">Create Account</h2>
 
               <form onSubmit={handleSubmit(onSubmit)}>
-
                 <div className="mb-3">
                   <label className="form-label">Full Name</label>
                   <input
@@ -156,7 +148,6 @@ const Signup = () => {
                     ? "Creating Account..."
                     : "Sign Up"}
                 </button>
-
               </form>
             </div>
           </div>
