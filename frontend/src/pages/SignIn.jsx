@@ -7,6 +7,9 @@ import { useNavigate, Navigate } from "react-router-dom";
 import { useAuth } from "../context/AuthProvider";
 import usePost from "../hook/usePost.js";
 import { toast } from "react-toastify";
+import { apiUrl } from "../api.js";
+
+const SIGNIN_URL = apiUrl("/users/signin");
 
 const signinSchema = z.object({
   email: z
@@ -25,9 +28,7 @@ const Signin = () => {
 
   const { user, loading: userLoading } = useAuth();
 
- const { loading, postData } = usePost(
-  `${import.meta.env.VITE_API_URL}/users/signin`
-);
+ const { loading, postData } = usePost(SIGNIN_URL);
 
   const {
     register,
