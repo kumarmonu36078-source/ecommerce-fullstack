@@ -9,10 +9,12 @@ on:
   workflow_dispatch:
 
 jobs:
-  # Detect changed folders
+
+  # DETECT CHANGED FOLDERS
   changes:
     name: Detect Changes
     runs-on: ubuntu-latest
+
     outputs:
       frontend: ${{ steps.filter.outputs.frontend }}
       admin: ${{ steps.filter.outputs.admin }}
@@ -38,7 +40,7 @@ jobs:
   deploy-frontend:
     name: Build & Deploy Frontend
     needs: changes
-    if: needs.changes.outputs.frontend == 'true'
+    if: needs.changes.outputs.frontend == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
@@ -62,12 +64,15 @@ jobs:
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
 
+      - name: Install Netlify CLI
+        run: npm install --global netlify-cli@27.27.0
+
       - name: Deploy Frontend to Netlify
         working-directory: frontend
-        run: npx netlify-cli deploy --prod --dir=dist --site="$NETLIFY_SITE_ID"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.FRONTEND_NETLIFY_SITE_ID }}
+        run: netlify deploy --prod --dir=dist --site="$NETLIFY_SITE_ID"
 
   # ADMIN DEPLOYMENT
   deploy-admin:
@@ -83,7 +88,7 @@ jobs:
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 24.13.0
+          node-version: 24
           cache: npm
           cache-dependency-path: admin/package-lock.json
 
@@ -91,7 +96,6 @@ jobs:
         run: |
           node -v
           npm -v
-          npm config get legacy-peer-deps
 
       - name: Install Dependencies
         working-directory: admin
@@ -103,18 +107,21 @@ jobs:
         env:
           VITE_API_URL: ${{ secrets.VITE_API_URL }}
 
+      - name: Install Netlify CLI
+        run: npm install --global netlify-cli@27.27.0
+
       - name: Deploy Admin to Netlify
         working-directory: admin
-        run: npx netlify-cli deploy --prod --dir=dist --site="$NETLIFY_SITE_ID"
         env:
           NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
           NETLIFY_SITE_ID: ${{ secrets.ADMIN_NETLIFY_SITE_ID }}
+        run: netlify deploy --prod --dir=dist --site="$NETLIFY_SITE_ID"
 
   # BACKEND DEPLOYMENT
   deploy-backend:
     name: Deploy Backend to Render
     needs: changes
-    if: needs.changes.outputs.backend == 'true'
+    if: needs.changes.outputs.backend == 'true' || github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-latest
 
     steps:
@@ -137,8 +144,8 @@ jobs:
         run: node --check app.js
 
       - name: Deploy Backend to Render
+        env:
+          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
         run: |
           curl --fail --show-error --silent \
             -X POST "$RENDER_DEPLOY_HOOK"
-        env:
-          RENDER_DEPLOY_HOOK: ${{ secrets.RENDER_DEPLOY_HOOK }}
