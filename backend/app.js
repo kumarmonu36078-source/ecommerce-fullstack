@@ -19,10 +19,13 @@ const app = express();
 app.use(cookieParser());
 
 // Allowed Frontend and Admin URLs
+// Allowed Frontend and Admin URLs
 const allowedOrigins = [
   "http://localhost:5173",
   "http://localhost:5174",
-  "https://ecommerce-frontend-monu.netlify.app",
+  "https://ecommerce-fullstack-seven-opal.vercel.app",
+  "https://ecommerce-fullstack-jivo.vercel.app", // yahan apna admin ka actual .vercel.app URL daalein
+  "https://ecommerce-fullstack-seven-opal.vercel.app",
   "https://ecommerce-admin-monu.netlify.app",
 ];
 
