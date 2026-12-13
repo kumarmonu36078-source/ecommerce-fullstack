@@ -1,11 +1,12 @@
 import { useFatch } from "../hook/useFatch.js";
+import { apiUrl } from "../api.js";
 
 const Offer = () => {
   const {
     data: offerCards,
     loading,
     error,
-  } = useFatch("http://localhost:7000/offerCards");
+  } = useFatch(apiUrl("/offerCards"));
 
   if (loading) return <p>Loading offers...</p>;
   if (error) return <p>Error: {error}</p>;

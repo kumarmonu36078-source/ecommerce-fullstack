@@ -1,57 +1,50 @@
-import React, { useState,useEffect } from "react";
-
-// const products = [
-//   { id: 1, img: "/assets/css/img/product-1.jpg", rating: 5 },
-//   { id: 2, img: "/assets/css/img/product-2.jpg", rating: 4.5 },
-//   { id: 3, img: "/assets/css/img/product-3.jpg", rating: 3.5 },
-//   { id: 4, img: "/assets/css/img/product-4.jpg", rating: 3 },
-//   { id: 5, img: "/assets/css/img/product-5.jpg", rating: 5 },
-//   { id: 6, img: "/assets/css/img/product-6.jpg", rating: 4.5 },
-//   { id: 7, img: "/assets/css/img/product-7.jpg", rating: 3.5 },
-//   { id: 8, img: "/assets/css/img/product-8.jpg", rating: 3 },
-// ];
+import React, { useState, useEffect } from "react";
+import { apiUrl } from "../api.js";
 
 const renderStars = (rating) => {
-    const stars = [];
+  const stars = [];
 
-    for (let i = 1; i <= 5; i++) {
-      if (rating >= i) {
-        stars.push(
-          <small key={i} className="fa fa-star text-primary mr-1"></small>
-        );
-      } else if (rating >= i - 0.5) {
-        stars.push(
-          <small
-            key={i}
-            className="fa fa-star-half-alt text-primary mr-1"
-          ></small>
-        );
-      } else {
-        stars.push(
-          <small key={i} className="far fa-star text-primary mr-1"></small>
-        );
-      }
+  for (let i = 1; i <= 5; i++) {
+    if (rating >= i) {
+      stars.push(
+        <small key={i} className="fa fa-star text-primary mr-1"></small>
+      );
+    } else if (rating >= i - 0.5) {
+      stars.push(
+        <small
+          key={i}
+          className="fa fa-star-half-alt text-primary mr-1"
+        ></small>
+      );
+    } else {
+      stars.push(
+        <small key={i} className="far fa-star text-primary mr-1"></small>
+      );
     }
+  }
 
-    return stars;
-  };
+  return stars;
+};
 
 const FeaturedProducts = () => {
-  const[featuredProduct, setFeatureProduct] = useState([]);
-  useState(()=>{
-    const getAllProducts = async()=>{
-      const res = await fetch("http://localhost:7000/products")
-      const data = await res.json();
-      setFeatureProduct(data);
+  const [featuredProduct, setFeatureProduct] = useState([]);
 
+  useEffect(() => {
+    const getAllProducts = async () => {
+      try {
+        const res = await fetch(apiUrl("/products"));
+        const data = await res.json();
+        const list = Array.isArray(data)
+          ? data
+          : data?.products || data?.data || [];
+        setFeatureProduct(list);
+      } catch (error) {
+        console.error("Featured products fetch error:", error);
+      }
+    };
 
-    }
     getAllProducts();
-    
-
-
-  })
-  
+  }, []);
 
   return (
     <div className="container-fluid pt-5 pb-3">
@@ -69,7 +62,11 @@ const FeaturedProducts = () => {
               <div className="product-img position-relative overflow-hidden">
                 <img
                   className="img-fluid w-100"
-                  src={`${product.mainImage}`}
+                  src={
+                    Array.isArray(product.mainImage)
+                      ? product.mainImage[0]?.url || product.mainImage[0]
+                      : product.mainImage?.url || product.mainImage || ""
+                  }
                   alt={product.title}
                 />
 
@@ -97,18 +94,20 @@ const FeaturedProducts = () => {
                   className="h6 text-decoration-none text-truncate"
                   href="#"
                 >
-                  Product Name Goes Here
+                  {product.title || "Product Name Goes Here"}
                 </a>
 
                 <div className="d-flex align-items-center justify-content-center mt-2">
-                  <h5>$123.00</h5>
-                  <h6 className="text-muted ml-2">
-                    <del>$123.00</del>
-                  </h6>
+                  <h5>₹{product.salePrice || product.price || 123}</h5>
+                  {product.salePrice && product.price && (
+                    <h6 className="text-muted ml-2">
+                      <del>₹{product.price}</del>
+                    </h6>
+                  )}
                 </div>
 
                 <div className="d-flex align-items-center justify-content-center mb-1">
-                  {renderStars(product.rating)}
+                  {renderStars(product.rating || 0)}
                   <small>(99)</small>
                 </div>
               </div>

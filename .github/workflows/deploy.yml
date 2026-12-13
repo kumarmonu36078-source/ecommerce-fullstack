@@ -1,15 +1,12 @@
-
 name: Ecommerce CI/CD Pipeline
 
 on:
   push:
     branches:
       - main
-
   workflow_dispatch:
 
 jobs:
-
   # DETECT CHANGED FOLDERS
   changes:
     name: Detect Changes

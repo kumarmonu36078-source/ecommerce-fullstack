@@ -1,10 +1,10 @@
-
 import React, { useEffect, useMemo, useState } from "react";
 import { useSearchParams } from "react-router-dom";
 
 import FilterSection from "../components/FilterSection";
 import BreadCram from "../components/BreadCram";
 import ProductGrid from "../components/ProductGrid";
+import { apiUrl } from "../api.js";
 
 function Shop() {
   const [products, setProducts] = useState([]);
@@ -23,7 +23,7 @@ function Shop() {
         setLoading(true);
         setError("");
 
-        const response = await fetch("http://localhost:7000/products", {
+        const response = await fetch(apiUrl("/products"), {
           credentials: "include",
         });
 
@@ -43,7 +43,6 @@ function Shop() {
         }
 
         setProducts(productList);
-
       } catch (err) {
         console.error("Products Fetch Error:", err);
         setError(err.message || "Something went wrong");
@@ -67,13 +66,11 @@ function Shop() {
   return (
     <div className="container-fluid">
       <div className="row px-xl-5">
-
         <BreadCram />
 
         <FilterSection />
 
         <div className="col-lg-9 col-md-12">
-
           <div className="d-flex justify-content-between mb-3">
             <h5>
               {searchTerm
@@ -91,21 +88,17 @@ function Shop() {
               <h5>Loading Products...</h5>
             </div>
           ) : error ? (
-            <div className="alert alert-danger">
-              {error}
-            </div>
+            <div className="alert alert-danger">{error}</div>
           ) : filteredProducts.length > 0 ? (
             <ProductGrid products={filteredProducts} />
           ) : (
             <div className="text-center py-5">
               <h4>No Products Found!</h4>
               <p className="text-muted">
-                Sorry, we couldn't find any products matching
-                "{searchTerm}".
+                Sorry, we couldn't find any products matching "{searchTerm}".
               </p>
             </div>
           )}
-
         </div>
       </div>
     </div>

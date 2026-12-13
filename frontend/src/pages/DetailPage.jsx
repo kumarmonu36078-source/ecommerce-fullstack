@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { useParams } from "react-router";
 import BreadCram from "../components/BreadCram";
+import { apiUrl } from "../api.js";
 
 function DetailPage() {
   const { slug } = useParams();
@@ -14,7 +15,7 @@ function DetailPage() {
   useEffect(() => {
     const getProductBySlug = async () => {
       try {
-        const res = await fetch(`http://localhost:7000/products/slug/${slug}`);
+        const res = await fetch(apiUrl(`/products/slug/${slug}`));
 
         if (!res.ok) {
           throw new Error("Product fetch failed");

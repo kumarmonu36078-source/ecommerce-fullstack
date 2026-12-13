@@ -4,7 +4,9 @@ import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { z } from "zod";
 // Backend API URL
-const API_URL = "http://localhost:7000";
+const API_URL = (
+  import.meta.env.VITE_API_URL || "http://localhost:7000"
+).replace(/\/+$/, "");
 
 import { useCart } from "../context/CartProvider";
 import { loadStripe } from "@stripe/stripe-js";
@@ -45,9 +47,6 @@ const COUNTRIES = [
   "Albania",
   "Algeria",
 ];
-
-// Backend URL
-// const API_URL = "http://localhost:7000/users/update"; // Replace with your backend URL
 
 export default function Cheakout() {
   const { cart } = useCart();
@@ -128,7 +127,7 @@ export default function Cheakout() {
 
       console.log("Sending Data:", payload);
 
-      const response = await fetch("http://localhost:7000/users/user/update", {
+      const response = await fetch(`${API_URL}/users/user/update`, {
         method: "PUT",
         credentials: "include",
         headers: {

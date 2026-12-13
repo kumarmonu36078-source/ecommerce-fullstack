@@ -74,7 +74,7 @@ export const signinUser = async (req, res) => {
 
     res.cookie("jwt-token", token, {
       httpOnly: true,
-      secure: isProduction,
+      secure: true,
       sameSite: isProduction ? "none" : "lax",
       path: "/",
       maxAge: 60 * 60 * 1000,

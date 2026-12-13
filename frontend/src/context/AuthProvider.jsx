@@ -1,39 +1,34 @@
-
-import { createContext, useContext } from "react";
+import { createContext, useContext, useState, useEffect } from "react";
 import { useFatch } from "../hook/useFatch";
-import { useState } from "react";
-import { useEffect } from "react";
+import { apiUrl } from "../api.js";
 
 export const AuthContext = createContext();
 
 function AuthProvider({ children }) {
-  const { data, error, loading } = useFatch("http://localhost:7000/users/me");
+  const { data, error, loading } = useFatch(apiUrl("/users/me"));
 
-  const[user,setUser] = useState(null)
+  const [user, setUser] = useState(null);
 
-  useEffect(()=>{
-    if(data) setUser(data);
-  },[data])
+  useEffect(() => {
+    if (data) setUser(data);
+  }, [data]);
 
-  
-   const logout = async()=>{
+  const logout = async () => {
     try {
-        await fetch("http://localhost:7000/users/logout",{
-            method:"POST",
-            credentials:'include',
-
-        });
-        setUser(null)
-        
+      await fetch(apiUrl("/users/logout"), {
+        method: "POST",
+        credentials: "include",
+      });
+      setUser(null);
     } catch (error) {
-        console.log("logout is failed ",error)
-        
+      console.log("logout is failed ", error);
     }
-   };
+  };
 
   return (
     <AuthContext.Provider
-      value={{user: data, error, loading,logout,}}>
+      value={{ user: data, error, loading, logout }}
+    >
       {children}
     </AuthContext.Provider>
   );
