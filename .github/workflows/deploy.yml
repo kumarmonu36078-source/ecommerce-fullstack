@@ -67,7 +67,7 @@ jobs:
       - name: Deploy Frontend to Netlify
         working-directory: frontend
         env:
-          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }} 
           NETLIFY_SITE_ID: ${{ secrets.FRONTEND_NETLIFY_SITE_ID }}
         run: netlify deploy --prod --dir=dist --site="$NETLIFY_SITE_ID"
 
