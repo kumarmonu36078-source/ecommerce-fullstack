@@ -4,20 +4,62 @@ import jwt from "jsonwebtoken";
 
 export const signupUser = async (req, res) => {
   try {
-    const data = req.body;
+    const { fullName, email, password, phoneNumber, address } = req.body;
 
-    const hashedPassword = await bcrypt.hash(data.password, 10);
+    if (!password || typeof password !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Password is required",
+      });
+    }
 
-    data.password = hashedPassword;
+    if (!email || typeof email !== "string") {
+      return res.status(400).json({
+        success: false,
+        message: "Email is required",
+      });
+    }
 
-    const user = await User.create(data);
+    const normalizedEmail = email.trim().toLowerCase();
+    const existingUser = await User.findOne({ email: normalizedEmail });
 
-    res.status(201).json({
+    if (existingUser) {
+      return res.status(409).json({
+        success: false,
+        message: "User already exists",
+      });
+    }
+
+    const hashedPassword = await bcrypt.hash(password, 10);
+
+    const user = await User.create({
+      fullName: fullName?.trim(),
+      email: normalizedEmail,
+      password: hashedPassword,
+      phoneNumber: phoneNumber?.trim(),
+      address,
+    });
+
+    const userObj = user.toObject();
+    delete userObj.password;
+
+    return res.status(201).json({
+      success: true,
       message: "User created successfully",
-      user: user,
+      user: userObj,
     });
   } catch (error) {
-    res.status(500).json({
+    console.error("Signup Error:", error);
+
+    if (error.name === "ValidationError") {
+      return res.status(400).json({
+        success: false,
+        message: error.message,
+      });
+    }
+
+    return res.status(500).json({
+      success: false,
       message: "Failed to create user",
       error: error.message,
     });
